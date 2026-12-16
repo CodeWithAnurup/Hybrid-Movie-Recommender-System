@@ -5,7 +5,7 @@ import streamlit as st
 from scipy import sparse
 from sklearn.metrics.pairwise import cosine_similarity
 
-st.set_page_config(page_title="Movie Recommender", layout="wide")
+st.set_page_config(page_title="Hybrid Movie Recommender System", layout="wide")
 
 
 @st.cache_resource
@@ -71,7 +71,7 @@ def recommend(movie_title, movies_df, vectors, top_n=5):
 
 movies_df, vectors = load_data()
 
-st.title("Movie Recommender System")
+st.title("Hybrid Movie Recommender System")
 
 selected_movie = st.selectbox(
     "Choose a movie to get recommendations:",

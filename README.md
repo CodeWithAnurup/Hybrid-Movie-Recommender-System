@@ -1,4 +1,4 @@
-# TMDB Movie Recommendation & Rating Prediction System
+# Hybrid Movie Recommender System
 
 An end-to-end **Content-Based Movie Recommender** and supporting **Binary Rating Classifier** built on the TMDB 5000 dataset (`tmdb/tmdb-movie-metadata`), with a deployable **Streamlit** web app.
 
