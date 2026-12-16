@@ -24,12 +24,13 @@ def fetch_poster(movie_id):
 
     url = f"https://api.themoviedb.org/3/movie/{int(movie_id)}"
     try:
-        response = requests.get(url, params={"api_key": api_key}, timeout=5)
+        response = requests.get(url, params={"api_key": api_key}, timeout=20)
         response.raise_for_status()
         poster_path = response.json().get("poster_path")
         if poster_path:
             return f"https://image.tmdb.org/t/p/w500{poster_path}"
-    except requests.RequestException:
+    except requests.RequestException as e:
+        st.warning(f"Poster error: {type(e).__name__}")
         return None
     return None
 
