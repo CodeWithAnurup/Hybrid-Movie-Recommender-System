@@ -16,23 +16,45 @@ def load_data():
     return movies_df, vectors
 
 
+def get_tmdb_api_key():
+    key = os.environ.get("TMDB_API_KEY")
+    if key:
+        return key.strip()
+    try:
+        key = st.secrets.get("TMDB_API_KEY")
+        if key:
+            return str(key).strip()
+    except Exception:
+        pass
+    return None
+
+
 @st.cache_data(show_spinner=False)
-def fetch_poster(movie_id):
-    api_key = os.environ.get("TMDB_API_KEY")
+def _fetch_poster_cached(movie_id, api_key):
+    url = f"https://api.themoviedb.org/3/movie/{int(movie_id)}"
+    if len(api_key) > 40:
+        response = requests.get(
+            url,
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=20,
+        )
+    else:
+        response = requests.get(url, params={"api_key": api_key}, timeout=20)
+    response.raise_for_status()
+    poster_path = response.json().get("poster_path")
+    if poster_path:
+        return f"https://image.tmdb.org/t/p/w500{poster_path}"
+    return None
+
+
+def fetch_poster(movie_id, api_key):
     if not api_key:
         return None
-
-    url = f"https://api.themoviedb.org/3/movie/{int(movie_id)}"
     try:
-        response = requests.get(url, params={"api_key": api_key}, timeout=20)
-        response.raise_for_status()
-        poster_path = response.json().get("poster_path")
-        if poster_path:
-            return f"https://image.tmdb.org/t/p/w500{poster_path}"
+        return _fetch_poster_cached(movie_id, api_key)
     except requests.RequestException as e:
         st.warning(f"Poster error: {type(e).__name__}")
         return None
-    return None
 
 
 def render_placeholder(title):
@@ -80,11 +102,14 @@ selected_movie = st.selectbox(
 )
 
 if st.button("Recommend"):
+    api_key = get_tmdb_api_key()
+    if not api_key:
+        st.info("TMDB_API_KEY is not set. Add it to your environment or Streamlit Secrets to load movie posters.")
     recommendations = recommend(selected_movie, movies_df, vectors, top_n=5)
     cols = st.columns(5)
     for col, (title, movie_id) in zip(cols, recommendations):
         with col:
-            poster_url = fetch_poster(movie_id)
+            poster_url = fetch_poster(movie_id, api_key)
             if poster_url:
                 st.image(poster_url, use_container_width=True)
             else:
