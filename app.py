@@ -105,13 +105,14 @@ if st.button("Recommend"):
     api_key = get_tmdb_api_key()
     if not api_key:
         st.info("TMDB_API_KEY is not set. Add it to your environment or Streamlit Secrets to load movie posters.")
-    recommendations = recommend(selected_movie, movies_df, vectors, top_n=5)
-    cols = st.columns(5)
-    for col, (title, movie_id) in zip(cols, recommendations):
-        with col:
-            poster_url = fetch_poster(movie_id, api_key)
-            if poster_url:
-                st.image(poster_url, use_container_width=True)
-            else:
-                render_placeholder(title)
-            st.caption(title)
+    recommendations = recommend(selected_movie, movies_df, vectors, top_n=10)
+    for row_start in range(0, len(recommendations), 5):
+        cols = st.columns(5)
+        for col, (title, movie_id) in zip(cols, recommendations[row_start : row_start + 5]):
+            with col:
+                poster_url = fetch_poster(movie_id, api_key)
+                if poster_url:
+                    st.image(poster_url, use_container_width=True)
+                else:
+                    render_placeholder(title)
+                st.caption(title)
